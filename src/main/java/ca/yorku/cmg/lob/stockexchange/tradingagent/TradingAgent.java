@@ -12,7 +12,8 @@ public abstract class TradingAgent {
 	protected Trader t;
 	protected StockExchange exc;
 	protected NewsBoard news;
-	
+	protected ITradingStrategy strategy;
+
 	/**
 	 * Constructor
 	 * @param t The {@linkplain Trader} object associated with the agent.
@@ -59,14 +60,31 @@ public abstract class TradingAgent {
 	
 	
 	/**
-	 * Act in response to a news {@linkplain Event}. Exact reaction strategy to be implemented by specialized agents.
+	 * Act in response to a news {@linkplain Event} by delegating to the agent's {@linkplain ITradingStrategy}.
 	 * @param e The {@linkplain Event} in question
 	 * @param pos The position (number of units) of the trader to the ticker that is mentioned in the Event.
-	 * @param price The current price of the relevant ticker. 
+	 * @param price The current price of the relevant ticker.
 	 */
-	protected abstract void actOnEvent(Event e, int pos, int price);
-	
-	
-	
+	protected void actOnEvent(Event e, int pos, int price) {
+		if (strategy != null) {
+			strategy.actOnEvent(e, pos, price);
+		}
+	}
+
+	/**
+	 * Sets the trading strategy the agent uses to react to news.
+	 * @param strategy The {@linkplain ITradingStrategy} to use.
+	 */
+	public void setStrategy(ITradingStrategy strategy) {
+		this.strategy = strategy;
+	}
+
+	/**
+	 * Returns the trading strategy the agent uses to react to news.
+	 * @return The current {@linkplain ITradingStrategy}.
+	 */
+	public ITradingStrategy getStrategy() {
+		return strategy;
+	}
 
 }
