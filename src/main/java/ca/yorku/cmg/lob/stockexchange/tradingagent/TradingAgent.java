@@ -8,7 +8,7 @@ import ca.yorku.cmg.lob.trader.Trader;
 /**
  * An trading agent that receives news and reacts by submitting ask or bid orders.
  */
-public abstract class TradingAgent {
+public abstract class TradingAgent implements INewsObserver {
 	protected Trader t;
 	protected StockExchange exc;
 	protected NewsBoard news;
@@ -18,12 +18,24 @@ public abstract class TradingAgent {
 	 * Constructor
 	 * @param t The {@linkplain Trader} object associated with the agent.
 	 * @param e The {@linkplain StockExchange} object at which the agent has an account and trades in. 
-	 * @param n The {@linkplain NewsBoard} object that generates news events.
+	 * @param n The {@linkplain NewsBoard} object that generates news events. The agent registers with it to receive news.
 	 */
 	public TradingAgent(Trader t, StockExchange e, NewsBoard n) {
 		this.t=t;
 		this.exc = e;
 		this.news = n;
+		if (n != null) {
+			n.registerObserver(this);
+		}
+	}
+
+	/**
+	 * Receives a news {@linkplain Event} pushed by the {@linkplain NewsBoard} and examines whether to act on it.
+	 * @param e The {@linkplain Event} that occurred.
+	 */
+	@Override
+	public void update(Event e) {
+		examineEvent(e);
 	}
 	
 	/**

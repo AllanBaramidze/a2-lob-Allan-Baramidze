@@ -14,7 +14,7 @@ import ca.yorku.cmg.lob.security.SecurityList;
 /**
  * A NewsBoard object generates and shares financial/economic events that affect specific securities 
  */
-public class NewsBoard {
+public class NewsBoard extends NewsSubject {
 
 	//Events are queued ordered by time
 	PriorityQueue<Event> eventQueue = new PriorityQueue<>((e1, e2) -> Long.compare(e1.getTime(), e2.getTime()));
@@ -113,10 +113,12 @@ public class NewsBoard {
 	
 	
 	/**
-	 * Stub for the observer part. Runs the entire queue of events and sends notifications to registered trading agents.   
+	 * Runs the entire queue of events in time order and sends each one to the registered observers (trading agents).
 	 */
 	public void runEventsList() {
-
+		while (!eventQueue.isEmpty()) {
+			notifyObservers(eventQueue.poll());
+		}
 	}
 	
 	
